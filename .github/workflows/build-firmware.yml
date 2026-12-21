@@ -178,6 +178,12 @@ jobs:
           - **Format**: UBI FIT `.itb` (`sysupgrade.itb` and `recovery.itb`, U-Boot build skipped)
           - **Features**: PON Stack, DAE eBPF/BTF, FullCone NAT, USB 3.0 + Samba 4, WireGuard, Tailscale, OpenONU LuCI Theme (Default) + Simplified Chinese
 
+          ### Key Fixes in This Build
+          - **SkyHigh SPI-NAND (`S35ML01G3/02G3/04G3`) Premature Ready Workaround**: Eliminates spurious UBI bit-flip warnings and unnecessary PEB scrubbing on Nokia XG-040G-MD / XG-040G-TF / XG-040G-MF (`SPINAND_PREMATURE_READY_QUIRK` + 15-25 us settle confirmation across read/write/erase/reset).
+          - **XG-PON Multicast GEM Hardware Gate (`multicast_gem_rx`)**: Automatically closes multicast GEM reception at the silicon MAC level when no active IGMP/MLD multicast subscribers exist on `pon0` (with hitless multicast-only updates that never drop PPPoE, plus automatic L2 IPTV bridge synergy), stopping unsolicited OLT garbage multicast floods on HG5585F and other AN758x boards.
+          - **IPTV 802.1p Egress QoS & Non-Destructive Boot**: Properly configures egress VLAN PCP priority mapping (`omcproxy` + `luci-app-iptv`) without wiping user WAN/LAN settings on boot.
+          - **PON Stack & LuCI Fixes**: Fixed CTC 2.1/3.0 OAM serial reporting (`airoha-pon-daemons`), SFP TX power/DDM telemetry, LOID/SN persistence, and LuCI PON configuration validation.
+
           ### Supported Targets
           #### AN7581 (`airoha/an7581`)
           - Nokia XG-040G-MD (`nokia_xg-040g-md-ubi` & `nokia_xg-040g-md-ubi-usb-sfp`)
