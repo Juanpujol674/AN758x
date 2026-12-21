@@ -225,6 +225,17 @@ return view.extend({
 		o.depends('mode', 'xgspon');
 		o.description = _('Save and apply, then restart the PON line or reboot. Stock filters (0x00820000) resolve O5->O2_3 deactivation loops on some Huawei/FiberHome OLTs.');
 
+		o = s.option(form.ListValue, 'multicast_gem_rx', _('Multicast GEM RX gate'));
+		o.value('auto', _('Auto on-demand (recommended; drops idle neighbor IPTV in MAC)'));
+		o.value('off', _('Always off (block shared multicast GEM in MAC)'));
+		o.value('on', _('Always on (for L2 STB bridge / downstream router IPTV)'));
+		o.default = 'auto';
+		o.rmempty = false;
+		o.depends('mode', '');
+		o.depends('mode', 'xgpon');
+		o.depends('mode', 'xgspon');
+		o.description = _('Controls hardware reception on shared OMCI Class 281 multicast GEMs (e.g. GEM 4095) without dropping PON carrier or broadband PPPoE. Auto opens the GEM within 100 ms when local IPTV proxies (rtp2httpd, omcproxy, udpxy) join a group and closes it 5 s after idle; enabling the LuCI IPTV L2 STB bridge automatically keeps it open unless set to Always off.');
+
 		o = s.option(form.Value, 'serial_number', _('Serial number (SN)'));
 		o.placeholder = _('Board serial number');
 		o.rmempty = true;

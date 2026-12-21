@@ -378,9 +378,32 @@ apply_bridge_mac_fix() {
 	fi
 }
 
+sync_pon_multicast_gem_rx() {
+	local uplink="${UPLINK:-pon0}"
+	local dev_path="/sys/class/net/$uplink/xpon/multicast_gem_rx"
+	local cfg_mode
+
+	[ -w "$dev_path" ] || return 0
+	cfg_mode="$(uci -q get pon.line0.multicast_gem_rx 2>/dev/null || echo auto)"
+	case "$cfg_mode" in
+		off|0|no|false)
+			# Always respect an explicit user hard-off policy.
+			return 0
+			;;
+	esac
+
+	if [ "$ENABLED" -eq 1 ]; then
+		printf 'on\n' > "$dev_path" 2>/dev/null && \
+			logger -t iptv "enabled PON multicast_gem_rx on $uplink for L2 STB bridge"
+	else
+		printf '%s\n' "${cfg_mode:-auto}" > "$dev_path" 2>/dev/null || true
+	fi
+}
+
 reload_runtime() {
 	if [ "$ACTION" = "boot" ]; then
 		apply_bridge_mac_fix
+		sync_pon_multicast_gem_rx
 		return 0
 	fi
 
@@ -396,6 +419,7 @@ reload_runtime() {
 		fi
 		/etc/init.d/firewall reload || fail "firewall4 reload failed"
 	fi
+	sync_pon_multicast_gem_rx
 }
 
 load_iptv_config
@@ -404,12 +428,14 @@ load_iptv_config
 # requested, or across reboots once IPTV has already been provisioned.
 if [ "$PRESERVE_CONFIG" -eq 1 ]; then
 	apply_bridge_mac_fix
+	sync_pon_multicast_gem_rx
 	logger -t iptv "preserve_config enabled; skipping network/firewall rebuild"
 	exit 0
 fi
 
 if [ "$ACTION" = "boot" ]; then
 	if [ "$ENABLED" -eq 0 ] && ! uci -q get network.luci_iptv >/dev/null 2>&1; then
+		sync_pon_multicast_gem_rx
 		exit 0
 	fi
 	if [ "$ENABLED" -eq 1 ] && uci -q get network.luci_iptv >/dev/null 2>&1; then
@@ -419,6 +445,7 @@ if [ "$ACTION" = "boot" ]; then
 			write_nft_rules
 		fi
 		apply_bridge_mac_fix
+		sync_pon_multicast_gem_rx
 		logger -t iptv "boot: preserved existing IPTV network/firewall configuration"
 		exit 0
 	fi

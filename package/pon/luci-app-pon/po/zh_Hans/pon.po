@@ -1040,3 +1040,18 @@ msgstr "华为 CTC OLT 兼容模式"
 
 msgid "Enable Huawei CTC OLT quirks (54-byte identity block, private OUI replies, legacy profile SET ACKs)."
 msgstr "启用华为 CTC OLT 专用兼容项（54 字节身份块、私有 OUI 应答与旧版模板 SET 确认）。"
+
+msgid "Multicast GEM RX gate"
+msgstr "组播 GEM 硬件接收门控"
+
+msgid "Auto on-demand (recommended; drops idle neighbor IPTV in MAC)"
+msgstr "按需自动开关（推荐：空闲时在光猫 MAC 硬件丢弃邻居垃圾组播）"
+
+msgid "Always off (block shared multicast GEM in MAC)"
+msgstr "始终关闭（在光猫 MAC 硬件层彻底屏蔽共享组播 GEM）"
+
+msgid "Always on (for L2 STB bridge / downstream router IPTV)"
+msgstr "始终开启（适用于二层机顶盒桥接或下级路由 IPTV）"
+
+msgid "Controls hardware reception on shared OMCI Class 281 multicast GEMs (e.g. GEM 4095) without dropping PON carrier or broadband PPPoE. Auto opens the GEM within 100 ms when local IPTV proxies (rtp2httpd, omcproxy, udpxy) join a group and closes it 5 s after idle; enabling the LuCI IPTV L2 STB bridge automatically keeps it open unless set to Always off."
+msgstr "无感控制 OMCI Class 281 共享下行组播 GEM（如 GEM 4095）的硬件接收开关，切换时不掉 PON 载波、不触发宽带 PPPoE 重拨。按需自动模式会在本机代理（rtp2httpd/omcproxy/udpxy）加组后 100 ms 内硬件开启，无观看 5 秒后自动关闭；启用 LuCI IPTV 二层机顶盒桥接时会自动保持开启（除非手动设为始终关闭）。"
