@@ -214,6 +214,17 @@ return view.extend({
 		o.value('epon-10g-1g', _('10G-EPON 10G/1G'));
 		o.value('epon-10g-10g', _('10G-EPON 10G/10G'));
 
+		o = s.option(form.ListValue, 'xgpon_stock_bwmap', _('XG-PON BWmap compatibility'));
+		o.value('default', _('Driver default (AN7583=on, AN7581=off)'));
+		o.value('1', _('Stock filters (HWTC/FiberHome compatibility)'));
+		o.value('0', _('Preserve inherited filters'));
+		o.default = 'default';
+		o.rmempty = false;
+		o.depends('mode', '');
+		o.depends('mode', 'xgpon');
+		o.depends('mode', 'xgspon');
+		o.description = _('Save and apply, then restart the PON line or reboot. Stock filters (0x00820000) resolve O5->O2_3 deactivation loops on some Huawei/FiberHome OLTs.');
+
 		o = s.option(form.Value, 'serial_number', _('Serial number (SN)'));
 		o.placeholder = _('Board serial number');
 		o.rmempty = true;
@@ -292,10 +303,11 @@ return view.extend({
 
 		o = s.taboption('compatibility', form.ListValue, 'omcc_version', _('OMCC version'));
 		o.value('0xb0', '0xb0');
+		o.value('0xb2', '0xb2');
 		o.value('0x86', '0x86');
 		o.default = '0xb0';
 		o.rmempty = false;
-		o.description = _('If the ONU cannot register with a Huawei OLT, try OMCC version 0x86.');
+		o.description = _('If the ONU cannot register with a Huawei OLT, try OMCC version 0x86; for some China Unicom ALCL OLTs, try 0xb2.');
 
 		o = s.taboption('compatibility', form.Flag, 'disable_enhanced_security', _('Disable enhanced security (Class 332)'));
 		o.default = '0';
@@ -326,6 +338,21 @@ return view.extend({
 		o.default = 'ctc';
 		o.value('ieee', _('IEEE 802.3ah'));
 		o.value('ctc', _('IEEE 802.3ah + CTC'));
+
+		o = s.taboption('authentication', form.ListValue, 'onu_sn_format', _('CTC ONU SN format'));
+		o.default = 'ctc';
+		o.rmempty = false;
+		o.depends('operator', 'ctc');
+		o.value('ctc', _('Standard CTC 2.1/3.0 (38/54 bytes, recommended)'));
+		o.value('short8', _('Short 8-byte serial (some Huawei OLTs)'));
+		o.value('huawei', _('Huawei 54-byte CTC identity block'));
+		o.description = _('Format returned for CTC leaf 0xC7/0x0001. Standard CTC works with FiberHome/ZTE/China Telecom/Unicom 10G-EPON OLTs.');
+
+		o = s.taboption('authentication', form.Flag, 'huawei_compat', _('Huawei CTC OLT compatibility'));
+		o.default = '0';
+		o.rmempty = true;
+		o.depends('operator', 'ctc');
+		o.description = _('Enable Huawei CTC OLT quirks (54-byte identity block, private OUI replies, legacy profile SET ACKs).');
 
 		o = s.taboption('authentication', form.Value, 'loid', _('LOID'));
 		o.rmempty = true;
